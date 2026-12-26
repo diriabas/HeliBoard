@@ -14,6 +14,8 @@ import androidx.annotation.Nullable;
 import helium314.keyboard.latin.utils.ResourceUtils;
 
 public final class KeyDrawParams {
+    private static final Typeface LIGHT_TYPEFACE = Typeface.create("sans-serif-light", Typeface.NORMAL);
+
     @NonNull
     public Typeface mTypeface = Typeface.DEFAULT;
 
@@ -77,7 +79,7 @@ public final class KeyDrawParams {
         }
 
         if (attr.mTypeface != null) {
-            mTypeface = attr.mTypeface;
+            mTypeface = attr.mTypeface.isBold() ? LIGHT_TYPEFACE : attr.mTypeface;
         }
 
         mLetterSize = selectTextSizeFromDimensionOrRatio(keySize,
