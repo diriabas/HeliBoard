@@ -65,6 +65,7 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
         const val THEME_PINK = "pink"
         const val THEME_SAND = "sand"
         const val THEME_VIOLETTE = "violette"
+        const val THEME_GLASS = "glass"
         fun getAvailableDefaultColors(prefs: SharedPreferences, isNight: Boolean) = listOfNotNull(
             if (!isNight) THEME_LIGHT else null, THEME_DARK,
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) THEME_DYNAMIC else null,
@@ -80,7 +81,8 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
             if (!isNight) THEME_PINK else null,
             THEME_OCEAN,
             if (!isNight) THEME_SAND else null,
-            THEME_VIOLETTE
+            THEME_VIOLETTE,
+            THEME_GLASS
         )
         val STYLES = arrayOf(STYLE_MATERIAL, STYLE_HOLO, STYLE_ROUNDED)
 
@@ -334,6 +336,18 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
                     Color.rgb(150, 150, 216),
                     Color.WHITE,
                     Color.WHITE,
+                    keyboardBackground = backgroundImage
+                )
+                THEME_GLASS -> DefaultColors(
+                    themeStyle,
+                    hasBorders,
+                    Color.rgb(120, 150, 255),
+                    Color.rgb(210, 222, 248),
+                    Color.rgb(231, 238, 252),
+                    Color.rgb(228, 235, 251),
+                    Color.rgb(233, 239, 252),
+                    Color.rgb(25, 35, 65),
+                    Color.rgb(70, 80, 115),
                     keyboardBackground = backgroundImage
                 )
                 else -> { // user-defined theme
