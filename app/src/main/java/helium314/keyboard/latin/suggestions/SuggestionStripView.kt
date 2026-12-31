@@ -155,7 +155,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             setToolbarVisibility(true)
         }
 
-        // voice key: always visible at the right edge, changes color while dictation is running
+        // voice key: always visible at the right edge, glows in the theme accent color while dictation is running
         val voiceTemplate = createToolbarKey(context, ToolbarKey.VOICE)
         voiceKey.tag = ToolbarKey.VOICE
         voiceKey.contentDescription = voiceTemplate.contentDescription
@@ -166,8 +166,11 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         colors.setColor(voiceKey, ColorType.TOOL_BAR_KEY)
         colors.setBackground(voiceKey, ColorType.STRIP_BACKGROUND)
         VoiceDictation.onStateChanged = { listening ->
-            if (listening) voiceKey.setColorFilter(colors.get(ColorType.TOOL_BAR_KEY_ENABLED_BACKGROUND) or -0x1000000)
-            else colors.setColor(voiceKey, ColorType.TOOL_BAR_KEY)
+            if (listening) {
+                voiceKey.background = enabledToolKeyBackground.constantState?.newDrawable(resources)
+            } else {
+                colors.setBackground(voiceKey, ColorType.STRIP_BACKGROUND)
+            }
         }
 
         // toolbar keys setup (no need to hide them any more when locked, because then suggestion strip is gone anyway
