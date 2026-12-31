@@ -24,6 +24,7 @@ import android.view.View.OnLongClickListener
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityEvent
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.RelativeLayout
 import android.widget.TextView
@@ -45,6 +46,7 @@ import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.ToolbarKey
 import helium314.keyboard.latin.utils.ToolbarMode
+import helium314.keyboard.latin.utils.VoiceDictation
 import helium314.keyboard.latin.utils.addPinnedKey
 import helium314.keyboard.latin.utils.createToolbarKey
 import helium314.keyboard.latin.utils.dpToPx
@@ -117,6 +119,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     private val pinnedKeys: ViewGroup = findViewById(R.id.pinned_keys)
     private val suggestionsStrip: ViewGroup = findViewById(R.id.suggestions_strip)
     private val toolbarExpandKey = findViewById<ImageButton>(R.id.suggestions_strip_toolbar_key)
+    private val voiceKey = findViewById<ImageButton>(R.id.voice_key)
     private val incognitoIcon = KeyboardIconsSet.instance.getNewDrawable(ToolbarKey.INCOGNITO.name, context)
     private val toolbarArrowIcon = KeyboardIconsSet.instance.getNewDrawable(KeyboardIconsSet.NAME_TOOLBAR_KEY, context)
     private val defaultToolbarBackground: Drawable = toolbarExpandKey.background
@@ -152,14 +155,29 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             setToolbarVisibility(true)
         }
 
+        // voice key: always visible at the right edge, changes color while dictation is running
+        val voiceTemplate = createToolbarKey(context, ToolbarKey.VOICE)
+        voiceKey.tag = ToolbarKey.VOICE
+        voiceKey.contentDescription = voiceTemplate.contentDescription
+        voiceKey.setImageDrawable(voiceTemplate.drawable)
+        voiceKey.minimumWidth = 0
+        voiceKey.setOnClickListener(this)
+        voiceKey.setOnLongClickListener(this)
+        colors.setColor(voiceKey, ColorType.TOOL_BAR_KEY)
+        colors.setBackground(voiceKey, ColorType.STRIP_BACKGROUND)
+        VoiceDictation.onStateChanged = { listening ->
+            if (listening) voiceKey.setColorFilter(colors.get(ColorType.TOOL_BAR_KEY_ENABLED_BACKGROUND) or -0x1000000)
+            else colors.setColor(voiceKey, ColorType.TOOL_BAR_KEY)
+        }
+
         // toolbar keys setup (no need to hide them any more when locked, because then suggestion strip is gone anyway
-        for (key in getEnabledToolbarKeys(context.prefs())) {
+        for (key in getEnabledToolbarKeys(context.prefs()).filter { it != ToolbarKey.VOICE }) {
             val button = createToolbarKey(context, key)
             button.layoutParams = toolbarKeyLayoutParams
             setupKey(button, colors)
             toolbar.addView(button)
         }
-        for (pinnedKey in getPinnedToolbarKeys(context.prefs())) {
+        for (pinnedKey in getPinnedToolbarKeys(context.prefs()).filter { it != ToolbarKey.VOICE }) {
             val button = createToolbarKey(context, pinnedKey)
             button.layoutParams = toolbarKeyLayoutParams
             setupKey(button, colors)
@@ -499,9 +517,8 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     }
 
     fun updateVoiceKey() {
-        val show = Settings.getValues().mShowsVoiceInputKey
-        toolbar.findViewWithTag<View>(ToolbarKey.VOICE)?.isVisible = show
-        pinnedKeys.findViewWithTag<View>(ToolbarKey.VOICE)?.isVisible = show
+        // the microphone is a separate key that is always visible
+        voiceKey.isVisible = true
     }
 
     private fun updateKeys() {
@@ -542,6 +559,11 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         view.setOnClickListener(this)
         view.setOnLongClickListener(this)
         (view.layoutParams as LinearLayout.LayoutParams).weight = 1f
+        // compact keys: drop the minimum width of the suggestion style and shrink the icon
+        view.minimumWidth = 0
+        view.scaleType = ImageView.ScaleType.CENTER_INSIDE
+        val padding = 5.dpToPx(resources)
+        view.setPadding(padding, padding, padding, padding)
         colors.setColor(view, ColorType.TOOL_BAR_KEY)
         colors.setBackground(view, ColorType.STRIP_BACKGROUND)
     }

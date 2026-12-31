@@ -29,7 +29,8 @@
             android:contentDescription="@string/more_keys_strip_description" />
         <HorizontalScrollView
             android:id="@+id/toolbar_container"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
+            android:layout_weight="1"
             android:layout_height="match_parent"
             android:scrollbarThumbHorizontal="@color/toolbar_scrollbar"
             android:visibility="gone">
@@ -63,5 +64,15 @@
             android:minWidth="0dp"
             style="?attr/suggestionWordStyle">
         </LinearLayout>
+        <!-- microphone key: always visible at the right edge -->
+        <ImageButton
+            android:id="@+id/voice_key"
+            android:layout_width="@dimen/config_suggestions_strip_edge_key_width"
+            android:layout_height="match_parent"
+            android:layout_weight="0"
+            android:minWidth="0dp"
+            android:padding="5dp"
+            android:scaleType="centerInside"
+            style="?attr/suggestionWordStyle" />
     </LinearLayout>
 </merge>
