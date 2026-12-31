@@ -176,7 +176,11 @@ private fun upgradeToolbarPref(prefs: SharedPreferences, pref: String, default: 
     prefs.edit { putString(pref, list.joinToString(Separators.ENTRY)) }
 }
 
-fun getEnabledToolbarKeys(prefs: SharedPreferences) = getEnabledToolbarKeys(prefs, Settings.PREF_TOOLBAR_KEYS, defaultToolbarPref)
+/** the voice key is always shown last, i.e. in the right corner of the toolbar */
+fun getEnabledToolbarKeys(prefs: SharedPreferences): List<ToolbarKey> {
+    val keys = getEnabledToolbarKeys(prefs, Settings.PREF_TOOLBAR_KEYS, defaultToolbarPref)
+    return if (VOICE in keys) keys.filterNot { it == VOICE } + VOICE else keys
+}
 
 fun getPinnedToolbarKeys(prefs: SharedPreferences) = getEnabledToolbarKeys(prefs, Settings.PREF_PINNED_TOOLBAR_KEYS, defaultPinnedToolbarPref)
 
@@ -253,6 +257,8 @@ fun clearCustomToolbarKeyCodes() {
 fun onClickToolbarKey(view: View, onCodeInput: (Int) -> Unit) {
     AudioAndHapticFeedbackManager.getInstance().performHapticAndAudioFeedback(KeyCode.NOT_SPECIFIED, view, HapticEvent.KEY_PRESS)
     val code = getCodeForToolbarKey(view.tag as ToolbarKey)
+    // voice input runs in the background (no Google panel); falls back to the old behavior if unavailable
+    if (code == KeyCode.VOICE_INPUT && VoiceDictation.handle(view.context)) return
     if (code != KeyCode.UNSPECIFIED) {
         onCodeInput(code)
     }
